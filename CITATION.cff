@@ -1,0 +1,51 @@
+cff-version: 1.2.0
+title: "yieldcast: Heterogeneous Cross-State Generalization in In-Season County Corn Yield Forecasts"
+message: "If you use this software, please cite the accompanying IEEE GRSL paper and this software."
+abstract: >
+  Cross-validation protocol matters more than model choice for in-season
+  county corn yield forecasting. Using MOD13Q1 NDVI, ERA5-Land climate
+  aggregates, and CDL crop-rotation summaries for 587 counties across the
+  US Corn Belt (IL, IN, IA, MN, MO, NE; 2010-2023), we contrast
+  leave-one-year-out (LOYO) and leave-one-state-out (LOSO) cross-validation
+  at three in-season horizons (Jun 30, Jul 31, Aug 15). Mean LOSO R^2
+  exceeds mean LOYO R^2 by 25-30 percentage points across all model
+  classes -- inverting the standard intuition that spatial holdout is
+  harder than temporal holdout -- and per-state LOSO R^2 spans IL=0.87
+  down to NE=0.23, exposing irrigation-driven heterogeneity that
+  LOYO hides. Recommends dual LOYO+LOSO reporting + per-state
+  disclosure as default protocol for county yield forecasting publications.
+authors:
+  - family-names: Marupilla
+    given-names: Gnaneswara
+    email: gnaneswara@marupilla.dev
+    orcid: "https://orcid.org/0000-0002-6030-8707"
+    affiliation: "Senior Member, IEEE"
+  - family-names: Bayina
+    given-names: Chandhini
+    orcid: "https://orcid.org/0009-0002-1359-1762"
+    affiliation: "Department of Computer Science, University of Central Missouri"
+date-released: 2026-05-08
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/gmarupilla/yieldcast"
+keywords:
+  - crop yield forecasting
+  - leave-one-state-out validation
+  - cross-validation protocols
+  - MODIS NDVI
+  - ERA5
+  - CatBoost
+  - conformal prediction
+  - US Corn Belt
+  - reproducibility
+type: software
+preferred-citation:
+  type: article
+  title: "Heterogeneous Cross-State Generalization in In-Season County Corn Yield Forecasts: Why Leave-One-Year-Out Validation Underestimates Spatial Skill"
+  authors:
+    - family-names: Marupilla
+      given-names: Gnaneswara
+    - family-names: Bayina
+      given-names: Chandhini
+  journal: "IEEE Geoscience and Remote Sensing Letters"
+  year: 2026

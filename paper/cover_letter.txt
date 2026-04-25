@@ -1,0 +1,149 @@
+COVER LETTER -- IEEE GRSL SUBMISSION
+
+Manuscript title:
+  Cross-Validation Protocol Drives a 20-Point R^2 Gap in In-Season
+  County Corn Yield Forecasting
+
+Authors:
+  Gnaneswara Marupilla (corresponding) -- Senior Member, IEEE
+    Independent researcher, USA
+    Email: gnaneswara@marupilla.dev
+    ORCID: 0000-0002-6030-8707
+
+  Chandhini Bayina
+    Department of Computer Science, University of Central Missouri,
+    Warrensburg, MO 64093, USA
+    ORCID: 0009-0002-1359-1762
+
+Date: 2026-05-08
+Submission: IEEE Geoscience and Remote Sensing Letters
+
+Files in this submission (uploaded in this order per GRSL guidelines):
+  1. SubmittedTwoColumn.pdf   -- final two-column single-space format, 5 pages
+  2. SubmittedSingleColumn.pdf -- single-column double-space review version,
+                                 same content as SubmittedTwoColumn.pdf
+  3. cover_letter.txt         -- this file
+
+------------------------------------------------------------------------
+
+Dear Editor,
+
+We submit for your consideration a methodological Letter on cross-validation
+protocol selection in county-level corn yield forecasting in the U.S. Corn
+Belt. The contribution is single-question and single-finding, designed for
+the GRSL Letters format.
+
+CONTRIBUTION
+
+Using identical features, models, and within-fold detrending across all
+folds, we contrast leave-one-year-out (LOYO) and leave-one-state-out (LOSO)
+cross-validation on a 571-county six-state benchmark (IL, IN, IA, MN, MO, NE;
+2010-2023) at three in-season horizons (Jun 30, Jul 31, Aug 15). Two
+complementary findings:
+
+  (i)  Fold-averaged R^2 -- the metric reported in nearly all prior
+       county-yield work -- systematically inflates the apparent LOYO-vs-LOSO
+       gap by ~2x because the two protocols partition test-set variance
+       under different denominators. At Aug 15, CatBoost shows a fold-mean
+       R^2 gap of 0.21 but a pooled R^2 gap of only 0.094 (95% county-cluster
+       bootstrap CI [0.083, 0.106]; 100% sign-positive in 2,000 resamples).
+       The corresponding RMSE gap is 3.3 bu/ac out of a mean yield of 170
+       bu/ac (NRMSE gap 2.0 percentage points).
+
+  (ii) Even on the honest pooled metric, LOSO mean R^2 exceeds LOYO mean
+       R^2 for every (tabular model, horizon) cell. Per-state LOSO R^2
+       declines smoothly from the Corn Belt heart (IL=0.88) to its
+       irrigation-dominated periphery (NE=0.60) -- a 0.28 spread that
+       single-mean LOSO summaries hide.
+
+Robustness checks:
+  - Two independent buffered-LOSO sensitivities (100 km centroid buffer
+    and county-adjacency-touch rule) confirm that LOSO skill is not driven
+    by border spatial autocorrelation; mean R^2 falls only 2-3 pp under
+    either rule.
+  - A quadratic-detrender sensitivity confirms the LOYO-vs-LOSO inversion
+    is robust to detrender choice.
+  - An exploratory 2-layer LSTM trained on daily NDVI+weather sequences
+    did not reach competitive skill at this benchmark size (pooled R^2
+    ~0.21 under both protocols), showing no inversion -- the protocol
+    effect is documented for tabular learners but is not universal across
+    model classes. We are explicit about this caveat in the manuscript.
+
+Methodological note: we discovered and corrected two NASS QuickStats data
+hygiene issues in the corn-yield label table (irrigated/non-irrigated
+production-practice rows that triple-count NE/MO county-years, and ASD
+"OTHER (COMBINED) COUNTIES" pseudo-counties that collide on synthetic
+GEOIDs). Both filters are documented in Section III-A and built into the
+released code. Yield-forecast publications using NASS county yields should
+apply the same filters.
+
+WHY THIS IS A LETTER, NOT A TRANSACTIONS / J-STARS PAPER
+
+The contribution is methodological and single-question. We do not introduce
+a new architecture, dataset, or theoretical result; we diagnose a
+measurement protocol and propose a four-clause minimum reporting standard
+for future yield-forecasting publications. The 5-page Letters format is the
+right container for this scope. A Transactions-length follow-up extending
+the LOYO+LOSO protocol to deep architectures (CNN-RNN, GNN-RNN) at adequate
+training scale, and to the full 41-state Corn Belt, is planned as separate
+work.
+
+REUSE FROM A COMPANION REPOSITORY (SELF-PLAGIARISM DISCLOSURE)
+
+The engineered feature table used here (county-level rolling NDVI/precip/
+VPD/soil-moisture anomalies over 2000-2023) is produced by our companion
+project "flashdry" (https://github.com/gmarupilla/flashdry), which is
+currently under review at IEEE J-STARS as a separate contribution on
+flash-drought detection. The flashdry submission uses these features as
+input to a weather-conditioned mixture-of-experts detector trained against
+USDM drought labels. The present GRSL submission uses the same features
+but for an entirely different prediction target (annual county corn yield)
+under a new cross-validation protocol; it does not duplicate any claim,
+metric, model, or figure of the flashdry submission. The yield-forecasting
+work in flashdry's Phase 4 is a single full-season ridge regression
+(2012-2023 holdout, no horizon analysis, no LOSO) used only as supporting
+evidence and not reported as a primary contribution there. Our results
+here (CatBoost R^2 0.74 LOSO at Aug 15 with horizon sweep + dual CV
+protocol + per-state matrix + bootstrap CI + conformal UQ + buffered-LOSO
+sensitivities + LSTM exploratory baseline) are non-overlapping. Both
+manuscripts cite each other.
+
+REPRODUCIBILITY
+
+Code, data construction scripts, figure-generation pipelines, and unit
+tests are released under MIT license at https://github.com/gmarupilla/
+yieldcast. The repository ships a vendored snapshot of the flashdry-
+derived feature table with a SHA-256 manifest, so the GRSL submission can
+be rebuilt end-to-end without depending on the under-review companion
+repository. Underlying public data: USDA NASS QuickStats (yield labels),
+MOD13Q1 (NDVI), ERA5-Land (climate), USDA Cropland Data Layer (rotation
+features), US Census 2020 county adjacency file. Per IEEE guidance on
+reproducible research, the repository will be tagged and archived with a
+Zenodo DOI upon acceptance.
+
+SUGGESTED REVIEWERS (no recent collaboration with the authors)
+
+  - Saeed Khaki -- Iowa State University -- CNN-RNN crop yield prediction
+  - Yuchi Ma -- University of Wisconsin-Madison -- Bayesian yield UQ
+  - Joshua Fan -- Cornell University -- GNN-RNN yield prediction
+
+CONFLICT OF INTEREST
+
+None to declare.
+
+CONFIRMATIONS
+
+  - All authors agree with the terms and conditions of the submission.
+  - The manuscript is original work, not under consideration elsewhere
+    (the companion flashdry submission addresses a different problem,
+    see disclosure above).
+  - Neither manuscript has been previously published.
+  - We have read and agreed to the IEEE Author Center guidelines.
+  - The paper conforms to the GRSL 5-page firm limit in two-column
+    single-space format.
+
+Sincerely,
+
+Gnaneswara Marupilla
+(on behalf of the authors)
+gnaneswara@marupilla.dev

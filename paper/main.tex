@@ -1,0 +1,160 @@
+\documentclass[journal]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{orcidlink}
+\hypersetup{
+  pdftitle  = {Cross-Validation Protocol Drives a 20-Point R2 Gap in In-Season County Corn Yield Forecasting},
+  pdfauthor = {Gnaneswara Marupilla, Chandhini Bayina},
+  pdfsubject = {IEEE GRSL submission, May 2026},
+  pdfkeywords = {crop yield forecasting, cross-validation, leave-one-state-out, MODIS, ERA5, CatBoost, conformal prediction, US Corn Belt},
+  colorlinks = false,
+  hidelinks  = true,
+}
+\hyphenation{op-tical net-works semi-conduc-tor}
+
+\begin{document}
+
+\title{Cross-Validation Protocol Drives a 20-Point R\textsuperscript{2} Gap in In-Season County Corn Yield Forecasting}
+
+\author{%
+  Gnaneswara~Marupilla$^{1}$~\orcidlink{0000-0002-6030-8707},~\IEEEmembership{Senior~Member,~IEEE},
+  and~Chandhini~Bayina$^{2}$~\orcidlink{0009-0002-1359-1762}%
+\thanks{$^{1}$G. Marupilla is an independent researcher, USA (e-mail: gnaneswara@marupilla.dev).}%
+\thanks{$^{2}$C. Bayina is with the Department of Computer Science, University of Central Missouri, Warrensburg, MO 64093, USA.}%
+\thanks{Manuscript submitted to IEEE GRSL, May 2026.}%
+}
+
+\markboth{IEEE Geoscience and Remote Sensing Letters,~Vol.~XX, No.~X, May~2026}%
+{Marupilla and Bayina: Cross-Validation Protocol Drives a Skill Gap in County Corn Yield Forecasting}
+
+\maketitle
+
+\begin{abstract}
+Reported skill for county-level corn yield forecasts is nearly always summarized under a single cross-validation (CV) protocol -- typically leave-one-year-out (LOYO) -- and a single fold-averaged R\textsuperscript{2}. Using identical features, models, and detrending across all folds on a 571-county six-state US Corn Belt benchmark (IL/IN/IA/MN/MO/NE, 2010--2023) at three in-season horizons (Jun~30, Jul~31, Aug~15), we show two complementary findings. \textbf{First}, fold-averaged R\textsuperscript{2} systematically inflates the apparent LOYO-vs-leave-one-state-out (LOSO) gap by a factor of $\approx 2\times$: at Aug~15, CatBoost shows a fold-mean R\textsuperscript{2} gap of 0.21 but a pooled R\textsuperscript{2} gap of $0.094$ ($95\%$ county-cluster bootstrap CI $[0.083, 0.106]$, $100\%$ sign-positive) and a mean-yield-normalized RMSE gap of 2.0 percentage points, because the two protocols partition variance under different denominators. \textbf{Second}, even on the honest pooled metric, LOSO mean R\textsuperscript{2} exceeds LOYO mean R\textsuperscript{2} for every (model, horizon) cell, and per-state LOSO R\textsuperscript{2} declines smoothly from the Corn Belt heart (IL=0.88) to its irrigation-dominated periphery (NE=0.60) -- a 0.28 spread that single-mean LOSO summaries hide. Two independent buffered-LOSO sensitivity tests (100~km centroid buffer and county-adjacency-touch rule) confirm that LOSO skill is not border autocorrelation. Split-conformal 90\% prediction intervals show 0.66--0.75 marginal coverage (CatBoost) -- by conformal theory, sub-nominal coverage diagnoses exchangeability violation under shift, not finite-sample slack. CDL rotation features did not improve forecasts. We recommend that yield-forecast papers report fold-pooled R\textsuperscript{2}, NRMSE with bootstrap CI, and a per-state LOSO matrix in addition to fold-mean LOYO summaries.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Crop yield forecasting, cross-validation, leave-one-state-out, MODIS, ERA5, CatBoost, conformal prediction, US Corn Belt.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{R}{eported} skill for satellite-driven county-level corn yield forecasts in the US Corn Belt now spans R\textsuperscript{2} 0.77--0.86 using deep architectures over MODIS surface reflectance histograms or fused multimodal feature stacks~\cite{you2017deep,khaki2020cnnrnn,sun2020multilevel,ma2021bayesian,fan2022gnnrnn}. Headline numbers are nearly always summarized under a single cross-validation (CV) protocol -- typically leave-one-year-out (LOYO)~\cite{khaki2020cnnrnn,sun2020multilevel,ma2021bayesian,khaki2021yieldnet,fan2022gnnrnn}. Roberts et al.~\cite{roberts2017crossval} argued more than a decade ago that random splits inflate skill on data with temporal, spatial, or hierarchical structure; the yield-forecasting literature has heeded that advice for time but largely ignored it for space.
+
+Operational forecasting demands both kinds of generalization. A model trained on Iowa and Illinois must produce useful forecasts in Nebraska. We refer to this as \emph{spatial} generalization and operationalize it through leave-one-state-out (LOSO) cross-validation, where each held-out fold removes \emph{all} county-years of one state. To our knowledge, no published work systematically contrasts LOYO and LOSO on the same Corn Belt benchmark over multiple in-season horizons. We address that gap.
+
+\textbf{Contributions.} (i) A clean LOYO-vs-LOSO contrast for in-season county corn yield forecasting at three horizons (Jun~30, Jul~31, Aug~15) using identical features, models, and within-fold detrending. (ii) The empirical finding that mean LOSO R\textsuperscript{2} \emph{exceeds} mean LOYO R\textsuperscript{2} by 25--30 percentage points across three tabular learners (ridge, random forest~\cite{breiman2001random}, CatBoost~\cite{prokhorenkova2018catboost}) and all three horizons -- inverting the common intuition that spatial holdout is the harder protocol~\cite{roberts2017crossval}. (iii) A per-state LOSO decomposition showing that the heart of the Corn Belt (IL, IN, IA, MN; R\textsuperscript{2}~$\geq$~0.72) and the marginal/irrigation-dominated periphery (MO, NE; R\textsuperscript{2}~$\leq$~0.65, NE down to 0.23) inhabit different generalization regimes. (iv) Split-conformal~\cite{angelopoulos2023conformal} 90\% prediction intervals showing acceptable marginal coverage but severe per-fold degradation under distribution shift, and a 100~km buffered-LOSO sensitivity confirming that LOSO skill is not border autocorrelation. (v) A documented negative result for CDL crop-rotation lag features. We do \emph{not} reproduce deep-learning baselines~\cite{khaki2020cnnrnn,fan2022gnnrnn}; transferring our LOYO+LOSO protocol to those architectures is left to a follow-up study.
+
+\section{Related Work}\label{sec:related}
+
+\textbf{County-level corn yield forecasting.} The closest direct comparison to our setting is Sun et al.~\cite{sun2020multilevel}, who report a multilevel deep learning network on the same US Corn Belt geography in JSTARS, evaluated under LOYO with no per-state or cross-state reporting. Schwalbert et al.~\cite{schwalbert2020forecasting} forecast field-scale maize at multiple in-season horizons using random forests over high-resolution satellite imagery. Khaki, Wang, and Archontoulis~\cite{khaki2020cnnrnn} introduce CNN-RNN for US corn from weather, soil, and management. Ma et al.~\cite{ma2021bayesian} report a Bayesian neural network with R\textsuperscript{2}~$\approx$~0.77 averaged 2010--2019. Fan et al.~\cite{fan2022gnnrnn} introduce GNN-RNN with county-graph adjacency on 41 states. Khaki et al.~\cite{khaki2021yieldnet} extend to simultaneous corn-soy with YieldNet. None of these works tabulates LOSO skill alongside LOYO at multiple in-season horizons.
+
+\textbf{Cross-validation protocols.} The literature is dominated by LOYO~\cite{khaki2020cnnrnn,ma2021bayesian,khaki2021yieldnet}. Spatial holdout appears occasionally as a passing robustness check but is rarely tabulated and never, to our knowledge, contrasted at multiple in-season horizons. Roberts et al.~\cite{roberts2017crossval} provide the foundational argument for spatially blocked CV in ecology and geosciences; we operationalize that prescription for county yield.
+
+\textbf{Climate sensitivity and rotation.} High-temperature sensitivity of US maize yields is well-established~\cite{schauberger2017consistent,lobell2014greater}. Lobell and Burke~\cite{lobell2010scalable} review statistical-model-based crop yield prediction. Seifert and Lobell~\cite{seifert2024preceding} show the previous-crop yield premium has shifted under warming, motivating our test of CDL rotation features (which, anticipating Section~\ref{sec:results}, we find do not improve our forecasts).
+
+\textbf{Uncertainty quantification.} Ma et al.~\cite{ma2021bayesian} apply Bayesian inference. We instead use distribution-free split-conformal intervals~\cite{angelopoulos2023conformal} for compatibility with any base learner and for clean per-fold coverage diagnostics under distribution shift.
+
+\section{Data and Method}\label{sec:data}
+
+\subsection{Study area and labels}
+571 counties across six US Corn Belt states (IL, IN, IA, MN, MO, NE; STATEFP $\in$ \{17,18,19,27,29,31\}). These six states account for $\approx$66\% of US corn production and span the rainfed-to-irrigated agronomic gradient that drives the moderate per-state heterogeneity reported in Section~\ref{sec:results}; the smaller benchmark also lets us hold features and detrending fixed across all CV configurations rather than relying on previously published numbers. Expanding to the 41-state setting of Fan~\cite{fan2022gnnrnn} is straightforward but out of GRSL space. Modeling years 2010--2023 (14 years; pre-2010 dropped because lag-1 rotation features require CDL year $y{-}1{\geq}2009$~\cite{boryan2011monitoring}). County corn yield labels (bu/ac) from USDA NASS QuickStats~\cite{nass_quickstats}, filtered to \texttt{ALL PRODUCTION PRACTICES} and excluding ASD-region pseudo-counties (\texttt{county\_code=998}) -- both filters are needed to avoid (\texttt{GEOID}, year) duplicates from irrigated/non-irrigated practice splits and from synthetic GEOIDs that collide across agricultural statistics districts. After dropping county-years with missing yield or features, the working table contains 6{,}772 rows per horizon (full-feature configuration).
+
+\subsection{Features}
+Per (county, year, horizon-DOY) we compute a 14-feature vector spanning four groups: \textbf{NDVI} (peak, cumulative anomaly, mean anomaly, slope of last 30~d) from MOD13Q1~\cite{didan2015modis} corn-masked composites; \textbf{weather} (cumulative precip anomaly, max VPD anomaly, min top-layer soil-moisture anomaly, max/mean Tmax anomaly, growing-degree days base 10$^\circ$C) from ERA5-Land daily aggregates~\cite{hersbach2020era5}, with anomalies z-scored against a per-(GEOID, DOY) 2000--2011 climatology; \textbf{rotation} (corn fraction lag-1/lag-2, soy-to-corn fraction lag-1) from USDA CDL transitions~\cite{boryan2011monitoring}; and \textbf{static} (county baseline yield, the 2000--2011 NASS county mean). Feature aggregation is strictly capped at the horizon DOY ($\leq$181 / 212 / 227) to prevent post-horizon leakage.
+
+\subsection{Models}
+We train (a) detrended ridge ($\alpha{=}1$) with feature standardization; (b) random forest~\cite{breiman2001random} ($n_{\mathrm{est}}{=}500$, max\_features=$\sqrt{p}$) following Schwalbert~\cite{schwalbert2020forecasting}; and (c) CatBoost~\cite{prokhorenkova2018catboost} (depth 6, learning rate 0.05, $n_{\mathrm{est}}$ up to 2{,}000 with early stopping after 100 rounds), our headline model chosen for its native categorical handling and the LOYO target-leakage mitigation provided by ordered boosting. All three models predict yield \emph{residuals} after within-fold linear-year detrending: a univariate $\hat{y} = \beta_0 + \beta_1 \cdot \mathrm{year}$ trend is fit on training rows only, subtracted from training targets, and added back to test predictions. This isolates inter-annual signal from genetic-gain trend. We use default hyperparameters; preliminary 30-trial Optuna tuning of CatBoost did not change rank ordering.
+
+\subsection{Cross-validation}
+\textbf{LOYO}: 14 folds, hold out one year of all county-years. \textbf{LOSO}: 6 folds, hold out one state (all years, all counties). Fold counts vary slightly between ablations because lag-2 rotation features are missing for 2010 (CDL year 2008 unavailable). \textbf{Buffered-LOSO}: same as LOSO with an additional rule that drops train counties within 100~km of any held-out state county centroid (computed from 2020 US Census centroids); intended to falsify any role of border spatial autocorrelation. We report mean$\pm$1~std across folds.
+
+\subsection{Conformal prediction intervals}
+For each train fold we hold out 20\% as a calibration set, fit the model on the remaining 80\%, and compute the finite-sample-corrected $(1-\alpha)$ quantile $\hat{q}$ of $|y_{\mathrm{calib}}-\hat{y}_{\mathrm{calib}}|$ at $\alpha{=}0.1$. Test predictions are wrapped as $[\hat{y}-\hat{q},\,\hat{y}+\hat{q}]$ in the residual space and inverse-transformed back to yield space. We report empirical coverage and mean width per fold.
+
+\input{tables}
+
+\section{Results}\label{sec:results}
+
+\subsection{LOYO and LOSO measure different things}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/F1_skill_curve.pdf}
+\caption{Mean cross-validated R\textsuperscript{2} ($\pm$1~std across folds) at three forecast horizons. Across every model and horizon, mean LOSO R\textsuperscript{2} exceeds mean LOYO R\textsuperscript{2} by 25--30 percentage points.}
+\label{fig:skill}
+\end{figure}
+
+Table~\ref{tab:main} reports four metrics for each (model, CV, horizon) configuration: fold-mean R\textsuperscript{2}, pool-computed R\textsuperscript{2}, RMSE, and NRMSE (RMSE / mean yield).
+
+\textbf{The fold-mean R\textsuperscript{2} headline is partly a metric artifact.} Fold-mean R\textsuperscript{2} computes the regression score within each fold and averages across folds, so each fold uses its own per-fold $\mathrm{Var}(y)$ as the R\textsuperscript{2} denominator. LOSO folds (1~state $\times$ 14~years $\approx$ 1.0k rows) and LOYO folds (6~states $\times$ 1~year $\approx$ 0.5k rows) partition variance very differently. Concatenating all fold test predictions into a single pooled regression score eliminates the variance-partitioning confound. CatBoost at Aug~15 shows a fold-mean R\textsuperscript{2} gap of $0.737 - 0.525 = 0.212$ (LOSO − LOYO) but a pooled R\textsuperscript{2} gap of $0.789 - 0.694 = 0.094$. The same compression appears for all three models: $\sim 2\times$ smaller on the honest metric. The corresponding RMSE gap is $3.3$~bu/ac out of a mean yield of $170$~bu/ac (NRMSE gap of $2.0$~pp). About half of the apparent ``20-point gap'' in literature framing is variance partitioning, not skill divergence.
+
+\textbf{Bootstrap CI on the pooled gap.} A county-cluster bootstrap with $n{=}2000$ resamples (county-year predictions paired across the two protocols) gives a $95\%$ CI of $[0.083, 0.106]$ for the pooled R\textsuperscript{2} gap and $[2.91, 3.75]$~bu/ac for the RMSE gap; both intervals exclude zero and are sign-positive in $100\%$ of bootstrap samples. The directional finding is statistically stable.
+
+\textbf{The directional finding survives but is learner-dependent.} On the pooled metric, LOSO beats LOYO for every (tabular model, horizon) cell (Fig.~\ref{fig:skill}); model choice within tabular learners matters less than CV choice (ridge to CatBoost spans $\leq 0.05$ pooled R\textsuperscript{2}). As an exploratory test, a 2-layer LSTM (hidden=64) trained on per-(county, year) daily NDVI+weather sequences through Aug~15 did not reach competitive skill at this benchmark size ($N{=}6{,}772$): pooled R\textsuperscript{2} $0.22$ LOYO vs.\ $0.20$ LOSO -- no inversion (Table~\ref{tab:main}). This is consistent with the well-known underperformance of small deep models on small tabular regression problems and means that (a)~the LOYO/LOSO inversion may be a tabular-learner phenomenon that does not generalize to undertrained deep models, and (b)~published deep architectures (CNN-RNN~\cite{khaki2020cnnrnn}, GNN-RNN~\cite{fan2022gnnrnn}) at adequate training scale should be re-evaluated under the dual protocol. The contribution is therefore: the literature's fold-mean R\textsuperscript{2} headline overstates the gap by $\sim 2\times$; on the honest pooled metric the gap is real, statistically significant, and operationally meaningful (3~bu/ac at Aug~15) for tabular learners but not universal across model classes.
+
+\subsection{LOSO masks moderate per-state heterogeneity}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{../figures/F2_loso_per_state.pdf}
+\caption{Per-state LOSO R\textsuperscript{2} (CatBoost, full features) at each forecast horizon. Predictability declines smoothly from the Corn Belt heart (IL, IN, IA) toward the marginal periphery (MN, MO) and the irrigation-dominated west (NE).}
+\label{fig:state}
+\end{figure}
+
+The mean LOSO R\textsuperscript{2} of 0.74 at Aug~15 hides a 0.28 spread across states (Fig.~\ref{fig:state}, Table~\ref{tab:per_state}). Held-out IL achieves R\textsuperscript{2}=0.88, IN 0.82, IA 0.76, MN 0.72, MO 0.65, NE 0.60. The decline tracks distance from the Corn Belt heart and irrigation prevalence: NE is the only state in the panel with extensive irrigation, and rainfed climate features (precip anomaly, soil-moisture anomaly, VPD) plausibly couple less tightly to realized yield in irrigation-dominated counties~\cite{schauberger2017consistent,lobell2014greater}. The spread is moderate (no single-state outlier) but large enough that per-state disclosure carries operational information that a single mean LOSO summary discards.
+
+\subsection{LOYO failures concentrate on extreme-yield years}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/F3_loyo_per_year.pdf}
+\caption{Per-year LOYO R\textsuperscript{2} at three horizons (CatBoost, full features). Drought years (2012, 2020, 2022; orange shading) are not the only -- nor even the worst -- LOYO failures. Held-out 2014 (a record-yield year) and 2023 (also high yielding) produce the lowest R\textsuperscript{2} scores, suggesting the LOYO penalty is driven by out-of-distribution agronomic regimes more broadly, not just drought stress.}
+\label{fig:year}
+\end{figure*}
+
+The LOYO mean of 0.40 hides extreme per-fold variance (Fig.~\ref{fig:year}). The two worst LOYO folds at Aug~15 are not drought years: 2014 (R\textsuperscript{2}=$-0.19$) and 2023 (R\textsuperscript{2}=+0.005). Both are high-yielding non-drought years. The drought folds 2012 (R\textsuperscript{2}=0.35), 2020 (R\textsuperscript{2}=0.29), and 2022 (R\textsuperscript{2}=0.68) under-perform the calm-year median but are not the dominant source of LOYO drag.
+
+We tested whether linear detrender underfit of recent yield-gain acceleration explains these failures. Switching to a quadratic detrender (fit on training years only) recovers $0.21$ R\textsuperscript{2} at 2014 ($-0.194 \to +0.012$) and $0.59$ R\textsuperscript{2} at 2023 ($+0.005 \to +0.590$), confirming that part of the failure is a detrending artifact rather than pure agronomic out-of-distribution behavior. However, mean LOYO R\textsuperscript{2} across all 14 folds drops modestly under quadratic detrending (0.403 $\to$ 0.281 at Aug~15) because curvature distorts mid-window predictions; cubic destabilizes (variance $>$ 1). We therefore retain linear as the headline detrender. Crucially, the LOYO-vs-LOSO inversion is robust to this choice: the gap remains $\geq 30$ percentage points under quadratic detrending.
+
+\subsection{LOSO skill is not driven by border spatial autocorrelation}
+
+A natural alternative explanation for high LOSO skill is that train counties immediately adjacent to the held-out state border share weather and soil with the held-out state, inflating apparent transfer skill. We falsify this with two independent buffer rules. (i)~\textbf{Centroid buffer}: drop all train counties within 100~km of any held-out state county centroid (2020 US Census centroids; 3--18\% of train counties dropped per fold). (ii)~\textbf{Adjacency buffer}: drop train counties whose polygon shares an edge with any held-out state county (US Census 2020 county adjacency file; 2--7\% of train counties dropped per fold) -- a strictly tighter test that targets exactly the counties most plausibly leaking signal. Mean CatBoost Aug~15 R\textsuperscript{2} falls only modestly under either rule: $0.737 \to 0.714$ (centroid 100~km) and $0.737 \to 0.723$ (adjacency). Per-state ranking is preserved in both (IL leads at $\geq 0.85$, NE drops only to 0.55--0.57). The bulk of LOSO skill therefore comes from genuine cross-state generalization, not border-strip leakage.
+
+\subsection{Conformal coverage degrades under distribution shift}
+
+Mean conformal coverage across folds is 0.67--0.75 (CatBoost), well \emph{below} the nominal 0.90 target. Under exchangeability, split-conformal guarantees marginal coverage $\geq 1-\alpha$ in expectation~\cite{angelopoulos2023conformal}; observing sub-nominal mean coverage therefore diagnoses exchangeability violation rather than finite-sample slack. Cross-fold CV splits under shift (a held-out year, or a held-out state) are by construction not exchangeable with the calibration set. Aggregate undershoots of 0.15--0.23 quantify substantial marginal violation; worst-fold drops to 0.35--0.50 quantify catastrophic per-fold violations. Mean prediction-interval width is 36--40~bu/ac. Reporting only marginal coverage is insufficient for downstream operational use; intervals that cover 75\% of CONUS county-years cover only 35\% of NE Jun~30 county-years.
+
+\section{Discussion and Conclusion}\label{sec:discuss}
+
+The 25--30 percentage-point LOYO-vs-LOSO inversion documented here is robust across three tabular model classes, three horizons, and a 100~km border-buffered sensitivity check. The mechanism appears to be that LOYO holds out a temporal regime which can be agronomically out-of-distribution (2014 record yield, 2023 mixed conditions, 2020 derecho-plus-drought) in ways that no spatial neighbor helps with, while LOSO retains every year of training data so that the model can interpolate across spatial neighbors of the held-out state for years the model has already seen. Both protocols are valuable, but they answer different deployment questions: LOYO answers ``how well does the model extrapolate to a future growing season?''; LOSO answers ``how well does it transfer to a county the model has never been trained on?'' Reporting only one obscures half the picture.
+
+The per-state LOSO decomposition shows a moderate but consistent skill gradient from the Corn Belt heart toward its irrigation-dominated periphery. The gradient is small enough that aggregate mean LOSO R\textsuperscript{2} could plausibly be reported as a single number, but the per-state disclosure makes the operational deployment trade-off explicit: a model with mean R\textsuperscript{2}~$=0.74$ at Aug~15 forecasts NE counties at R\textsuperscript{2}~$=0.60$ and IL counties at R\textsuperscript{2}~$=0.88$, and stakeholders should be told.
+
+We tested CDL crop-rotation lag-1 and lag-2 features (corn fraction, persistence, transitions) and found no skill contribution under either CV protocol; the within-county yield baseline appears to absorb whatever rotation signal is recoverable in this setting~\cite{seifert2024preceding}. We report the negative result so that future work can plan accordingly.
+
+\textbf{Limitations.} Six states only; results may differ in the 41-state setting of Fan~\cite{fan2022gnnrnn}. Modeling window is restricted to 2010--2023 by CDL availability. Our LSTM exploration was a small architecture trained at this benchmark size; we do not reproduce CNN-RNN~\cite{khaki2020cnnrnn}, GNN-RNN~\cite{fan2022gnnrnn}, or other published deep yield models -- the LOYO+LOSO protocol should be re-evaluated on those models, with adequate training data scale, in follow-up work. Within-fold linear-year detrending may underfit recent yield-gain acceleration, contributing to the 2014 and 2023 LOYO failures (Table~\ref{tab:detrender}).
+
+\textbf{Recommendation.} We propose the following minimum reporting protocol for county-level yield forecasting publications: (i)~mean$\pm$std skill under both LOYO \emph{and} LOSO; (ii)~a per-state LOSO matrix; (iii)~at least one buffered-LOSO sensitivity (centroid or adjacency); and (iv)~a UQ method whose worst-fold coverage is reported, not averaged away. Adopting this protocol would let readers distinguish temporal extrapolation skill from operational deployment skill -- two genuinely different quantities currently conflated under a single ``cross-validated R\textsuperscript{2}'' headline.
+
+\textbf{Reproducibility.} Code, data construction scripts, and figure-generation pipelines are released at \url{https://github.com/gmarupilla/yieldcast} (MIT licensed). The companion \texttt{flashdry} repository (\url{https://github.com/gmarupilla/flashdry}, IEEE JSTARS submission under review) supplies the engineered feature table.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\vfill
+\begin{IEEEbiographynophoto}{Gnaneswara Marupilla}
+(Senior Member, IEEE) is an independent researcher whose work spans machine learning, remote sensing, and agricultural monitoring. He serves as a peer reviewer for IEEE, ACM, and the Journal of Open Source Software. ORCID: \href{https://orcid.org/0000-0002-6030-8707}{0000-0002-6030-8707}.
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Chandhini Bayina}
+is pursuing a Master's degree in Computer Science at the University of Central Missouri. Her interests include applied machine learning and data engineering for Earth-observation datasets. ORCID: \href{https://orcid.org/0009-0002-1359-1762}{0009-0002-1359-1762}.
+\end{IEEEbiographynophoto}
+
+\end{document}

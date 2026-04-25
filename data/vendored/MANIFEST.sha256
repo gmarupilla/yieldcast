@@ -1,0 +1,3 @@
+28208ca674a90ce091ccad58c8ed1996f68f3606f30d93af9aaede4092439c56  ./processed/cdl_rotation_metrics.parquet
+37c3400c35c29a38e677346eb5a44ddea56a9e4bffd72214b90a9f29120def38  ./processed/feature_table.parquet
+bf1199b64abc1356517cfb1767ed32225626f0a0d247f0f91adb59dd80b94122  ./raw/nass/county_yields_corn_2000_2023.csv

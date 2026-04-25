@@ -1,0 +1,62 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+src/*.egg-info/
+build/
+dist/
+.ipynb_checkpoints/
+.DS_Store
+.idea/
+.vscode/
+
+# data + outputs (regenerable from flashdry shared via scripts/)
+data/processed/
+data/vendored/processed/
+data/vendored/raw/
+figures/
+results/
+logs/
+*.parquet
+*.csv
+
+# Vendored MANIFEST committed for repro provenance
+!data/vendored/MANIFEST.sha256
+
+# CatBoost training metadata
+catboost_info/
+
+# data/shared is a dev-only symlink to ../../flashdry/data.
+# Excluded from repo: cloners use the vendored snapshot (data/vendored/).
+data/shared
+
+# paper build artifacts
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.toc
+paper/main.pdf
+paper/main_review.pdf
+paper/texput.log
+paper/cover_letter.md
+paper/review.md
+paper/missfont.log
+paper/mfput.log
+texput.log
+mfput.log
+missfont.log
+
+# secrets
+.env
+
+# Claude / agent artifacts (never push)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.claude-*
+.cursor/
+*.claude.md
+
