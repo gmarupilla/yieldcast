@@ -1,17 +1,31 @@
 # yieldcast
 
-Cross-validation protocol matters more than model choice for in-season county corn yield forecasting — IEEE GRSL submission.
+Cross-validation protocol matters more than model choice for in-season county corn yield forecasting — IEEE GRSL submission, May 2026.
 
-US Corn Belt counties (587 counties × IL, IN, IA, MN, MO, NE), 2010–2023. Three forecast horizons (Jun 30, Jul 31, Aug 15). Reports leave-one-year-out (LOYO) **and** leave-one-state-out (LOSO) cross-validation, with 100 km buffered-LOSO sensitivity and 90% split-conformal prediction intervals.
+571 US Corn Belt counties (IL, IN, IA, MN, MO, NE), 2010–2023. Three forecast horizons (Jun 30, Jul 31, Aug 15). Reports leave-one-year-out (LOYO) **and** leave-one-state-out (LOSO) cross-validation, with two independent buffered-LOSO sensitivities (100 km centroid + county-adjacency-touch), county-cluster bootstrap CI on the gap, fold-pooled R²/NRMSE alongside fold-mean R², and 90% split-conformal prediction intervals.
 
 ## Headline
 
-| | Jun 30 | Jul 31 | Aug 15 |
-|---|---|---|---|
-| CatBoost LOYO R² | 0.318 ± 0.199 | 0.392 ± 0.271 | **0.403 ± 0.258** |
-| CatBoost LOSO R² | 0.596 ± 0.218 | 0.671 ± 0.228 | **0.672 ± 0.230** |
+CatBoost, full features, Aug 15:
 
-**LOSO mean exceeds LOYO mean by 25–30 percentage points across all horizons and all three model classes (ridge, RF, CatBoost).** Per-state LOSO Aug 15 spans IL=0.87 → NE=0.23, exposing irrigation-driven heterogeneity that LOYO hides. Conformal coverage achieves 0.86–0.89 marginal but degrades to 0.37 in worst-shifted folds. Buffered-LOSO at 100 km drops mean R² by only ~2.4 pp, confirming LOSO skill is not border autocorrelation.
+| Metric | LOYO | LOSO | Gap |
+|---|---|---|---|
+| R² (fold-mean) | 0.525 ± 0.306 | 0.737 ± 0.106 | +0.21 |
+| R² (pooled) | 0.694 | 0.789 | **+0.094** [95% CI +0.083, +0.106] |
+| RMSE (bu/ac) | 19.7 | 16.4 | +3.3 [95% CI +2.9, +3.8] |
+| NRMSE | 11.6 % | 9.7 % | +2.0 pp |
+
+Two complementary findings:
+
+1. **Fold-mean R² inflates the LOYO-vs-LOSO gap by ~2× via variance partitioning.** The same gap shrinks from 0.21 (fold-mean) to 0.094 (pooled), and the practical RMSE difference is 3.3 bu/ac out of a mean yield of 170 bu/ac. Bootstrap with 2,000 county-cluster resamples: 100% sign-positive at 95% CI.
+
+2. **Even on the honest pooled metric, LOSO > LOYO holds for every (tabular model, horizon) cell.** Per-state LOSO Aug 15 declines smoothly from the Corn Belt heart (IL=0.88) to its irrigation-dominated periphery (NE=0.60) — a 0.28 spread that single-mean LOSO summaries hide.
+
+Robustness:
+- Buffered-LOSO at 100 km centroid: 0.737 → 0.714. Adjacency-touch rule: 0.737 → 0.723. LOSO skill is not border autocorrelation.
+- Quadratic detrender sensitivity: LOYO/LOSO inversion robust to detrender choice.
+- 2-layer LSTM exploratory baseline at this benchmark size (N=6,772): pooled R² ~0.21 under both protocols — no inversion, consistent with deep models underperforming gradient-boosted trees on small tabular datasets. Caveat: the protocol effect documented here is for tabular learners; CNN-RNN/GNN-RNN at adequate training scale should be re-evaluated.
+- Conformal 90% interval coverage 0.67–0.75 (sub-nominal under exchangeability violation), worst-fold drops to 0.35–0.50.
 
 ## Setup
 
